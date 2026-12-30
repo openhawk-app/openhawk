@@ -1,0 +1,1763 @@
+/* Optic: the glass finish. Active while <html data-finish="optic">, which the
+   app shell sets on the pages that use it (Keyword Research for now).
+
+   Everything here is scoped to that attribute or to o-* classes that only the
+   Optic pages render, so the rest of the app is untouched. Tokens are prefixed
+   --o- so they never collide with the shadcn theme variables, which are
+   remapped below so shared popovers, menus and dialogs match the glass. */
+
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Instrument Sans";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/instrument-sans-latin.woff2") format("woff2");
+  unicode-range: U+002E;
+}
+
+/* ═══════════════ Tokens ═══════════════ */
+:root[data-finish="optic"] {
+  --o-font:
+    "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    "Helvetica Neue", Arial, sans-serif;
+
+  /* Space: a 4px scale */
+  --o-gutter: 24px;
+  --o-gap: 16px;
+  --o-pad: 20px;
+  /* A row that leads with an icon (panel heads, messages, steps): the icon's
+     box and the gap after it. Every text column in a panel then starts at
+     pad + 32, whatever the icon. */
+  --o-lead-ic: 20px;
+  --o-lead-gap: 12px;
+  --o-cell: 12px;
+
+  /* Radii: panels 14, controls 9, small 6, tick 4. Nested radii are concentric. */
+  --o-r-panel: 14px;
+  --o-r-ctl: 9px;
+  --o-r-sm: 6px;
+  --o-r-xs: 4px;
+
+  /* Sizes */
+  --o-h-sm: 28px;
+  --o-h-md: 32px;
+  --o-h-lg: 40px;
+  --o-row: 40px;
+  --o-bar-h: 50px;
+
+  /* Type: one family, one scale */
+  --o-t-xs: 12px;
+  --o-t-sm: 13px;
+  --o-t-md: 15px;
+  --o-t-lg: 20px;
+  --o-t-xl: 24px;
+
+  /* The key light: fixed, from the top left. Shadows, edges and caustics all derive from it. */
+  --la: -38deg;
+  --lx: sin(var(--la));
+  --ly: calc(cos(var(--la)) * -1);
+
+  /* Ground: flat, no coloured light. The sidebar sits on it. */
+  --o-ground: light-dark(#dfe6ec, #0e1114);
+  /* Canvas: the page's own surface, one step up from the ground and inset
+     from it, so the sidebar ends where the canvas begins. */
+  --o-canvas: light-dark(#ffffff, #151a1f);
+  --o-canvas-edge: light-dark(rgba(20, 36, 52, 0.1), rgba(255, 255, 255, 0.07));
+
+  /* Faces, low to high: slab < raised < bar < float. Panels (the slab) are
+     flat: one step up from the canvas and a hairline, no sheen. In dark the
+     step is bigger and the panel takes a lit top edge and a soft shadow, so
+     it parts from the canvas; light panels need neither. Only things that
+     float over the page keep the glass. */
+  --o-slab: light-dark(#ffffff, #23282d);
+  --o-slab-edge: light-dark(rgba(20, 36, 52, 0.1), rgba(255, 255, 255, 0.095));
+  --o-slab-lip: light-dark(transparent, rgba(255, 255, 255, 0.06));
+  --o-slab-shade: light-dark(transparent, rgba(0, 0, 0, 0.4));
+  --o-raised: light-dark(rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.06));
+  --o-raised-hover: light-dark(
+    rgba(255, 255, 255, 0.95),
+    rgba(255, 255, 255, 0.09)
+  );
+  /* Dark glass faces share the panels' neutral grey, a step or two lighter,
+     so the search bar and menus read as raised, not as a bluer material. */
+  --o-bar-face: light-dark(rgba(255, 255, 255, 0.58), rgba(47, 51, 55, 0.8));
+  --o-float-face: light-dark(rgba(255, 255, 255, 0.86), rgba(47, 51, 56, 0.9));
+  /* Frosted glass (menus, search bars, tips): the rim and outline every
+     floating face shares. Light menus take a cool tint that parts them from
+     white panels. */
+  --o-frost-rim: light-dark(
+    rgba(255, 255, 255, 0.75),
+    rgba(255, 255, 255, 0.07)
+  );
+  --o-frost-outline: light-dark(rgba(20, 36, 52, 0.22), rgba(0, 0, 0, 0.6));
+  --o-menu-face: light-dark(rgba(236, 242, 248, 0.6), rgba(49, 53, 57, 0.78));
+  --o-menu-shade: light-dark(rgba(22, 40, 58, 0.32), rgba(0, 0, 0, 0.6));
+  --o-lz-face: light-dark(
+    rgba(255, 255, 255, 0.62),
+    rgba(255, 255, 255, 0.085)
+  );
+  --o-well: light-dark(rgba(16, 32, 48, 0.055), rgba(0, 0, 0, 0.24));
+  --o-well-shade: light-dark(rgba(16, 32, 48, 0.12), rgba(0, 0, 0, 0.45));
+  --o-well-lip: light-dark(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.05));
+  --o-scrim: light-dark(rgba(214, 224, 234, 0.45), rgba(2, 5, 9, 0.55));
+
+  /* Glass optics */
+  --o-edge-hi: light-dark(rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.16));
+  --o-edge-lo: light-dark(rgba(30, 50, 70, 0.1), rgba(0, 0, 0, 0.4));
+  --o-fresnel: light-dark(rgba(60, 96, 124, 0.12), rgba(160, 200, 240, 0.1));
+  --o-sheen: light-dark(rgba(255, 255, 255, 0.55), rgba(190, 214, 245, 0.06));
+  --o-outline: light-dark(rgba(24, 44, 64, 0.13), rgba(0, 0, 0, 0.5));
+  --o-caustic: light-dark(rgba(255, 255, 255, 0.95), rgba(120, 176, 255, 0.16));
+  --o-shade-1: light-dark(rgba(22, 40, 58, 0.14), rgba(0, 0, 0, 0.55));
+  --o-shade-2: light-dark(rgba(22, 40, 58, 0.08), rgba(0, 0, 0, 0.35));
+
+  /* Lines and ink */
+  --o-line: light-dark(rgba(20, 36, 52, 0.08), rgba(255, 255, 255, 0.065));
+  --o-line-2: light-dark(rgba(20, 36, 52, 0.14), rgba(255, 255, 255, 0.11));
+  --o-ctl-edge: light-dark(rgba(20, 36, 52, 0.14), rgba(255, 255, 255, 0.09));
+  --o-ink: light-dark(#0e1318, #e9edf1);
+  /* Secondary and tertiary text sit a visible step apart in both themes;
+     both still pass 4.5:1 on panels and ground. */
+  --o-ink-2: light-dark(#3d4652, #a9b3be);
+  --o-ink-3: light-dark(#5a6370, #858f9b);
+  --o-ink-4: light-dark(#9aa2ac, #58626d);
+  --o-hover: light-dark(rgba(20, 36, 52, 0.045), rgba(255, 255, 255, 0.045));
+  --o-fill: light-dark(rgba(20, 36, 52, 0.05), rgba(255, 255, 255, 0.055));
+  --o-nav-on: light-dark(rgba(20, 36, 52, 0.075), rgba(255, 255, 255, 0.075));
+  --o-ghost: light-dark(rgba(20, 36, 52, 0.12), rgba(255, 255, 255, 0.08));
+  --o-track: light-dark(rgba(20, 36, 52, 0.09), rgba(255, 255, 255, 0.1));
+  --o-field: light-dark(rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0.18));
+
+  /* One accent: coating blue */
+  --o-accent: light-dark(#1a5fd8, #2f6ee5);
+  --o-acc-hi: light-dark(#3c80ee, #4a86f0);
+  --o-acc-lo: light-dark(#124fbc, #2460d0);
+  --o-acc-edge: light-dark(rgba(6, 40, 110, 0.45), rgba(150, 196, 255, 0.3));
+  --o-acc-shadow: light-dark(rgba(16, 80, 200, 0.3), rgba(30, 100, 240, 0.4));
+  --o-accent-text: light-dark(#1a5fd8, #86b4ff);
+  --o-accent-line: light-dark(#1a5fd8, #5e9af8);
+  --o-accent-tint: light-dark(rgba(26, 95, 216, 0.1), rgba(94, 154, 248, 0.14));
+  --o-focus: light-dark(#1a5fd8, #86b4ff);
+
+  /* Semantic, separate from the accent */
+  --o-warn: light-dark(#a65706, #f2a651);
+  --o-warn-tint: light-dark(rgba(166, 87, 6, 0.09), rgba(242, 166, 81, 0.11));
+  --o-bad: light-dark(#c0362c, #ff8a80);
+  --o-bad-tint: light-dark(rgba(192, 54, 44, 0.08), rgba(255, 110, 99, 0.12));
+  /* Info is the accent blue, so every blue icon in the app is one colour. */
+  --o-info: var(--o-accent-text);
+  --o-info-tint: var(--o-accent-tint);
+  /* Good, or a change for the better: the green of the easiest KD band. */
+  --o-good: var(--o-kd-1-text);
+  --o-good-tint: light-dark(rgba(35, 121, 74, 0.1), rgba(95, 208, 154, 0.14));
+
+  /* Data. Bars rest in a clear accent blue, a touch below the hovered bar,
+     so a chart reads as data, not background. */
+  --o-bar: light-dark(#2f6fe0, #4f8cf2);
+  --o-kd-1-text: light-dark(#23794a, #5fd09a);
+
+  /* Shared components read the shadcn variables: point them at the glass. */
+  --background: transparent;
+  --foreground: var(--o-ink);
+  --card: var(--o-slab);
+  --popover: var(--o-float-face);
+  --popover-foreground: var(--o-ink);
+  --muted: var(--o-fill);
+  --muted-foreground: var(--o-ink-2);
+  --accent: var(--o-hover);
+  --accent-foreground: var(--o-ink);
+  --border: var(--o-line-2);
+  --input: var(--o-ctl-edge);
+  --ring: var(--o-focus);
+  --sidebar: transparent;
+  --sidebar-foreground: var(--o-ink);
+  --sidebar-accent: var(--o-hover);
+  --sidebar-accent-foreground: var(--o-ink);
+  --sidebar-border: var(--o-line);
+  --sidebar-ring: var(--o-focus);
+
+  background: var(--o-ground);
+}
+
+/* ═══════════════ Base ═══════════════ */
+:root[data-finish="optic"] body {
+  background: transparent;
+  color: var(--o-ink);
+  font-family: var(--o-font);
+}
+:root[data-finish="optic"] [data-slot="sidebar-wrapper"] {
+  background: transparent;
+  font-family: var(--o-font);
+}
+.o-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--c, currentColor);
+}
+
+/* ═══════════════ Ground ═══════════════ */
+/* A flat ground. Fixed, so the glass slides over it. */
+.o-ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--o-ground);
+}
+
+/* ═══════════════ Glass: shared optics ═══════════════ */
+/* thick: Fresnel edges and a sheen from the lit side. */
+.o-thick::before,
+:root[data-finish="optic"] [data-slot="dialog-content"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    calc(var(--la) + 180deg),
+    var(--o-sheen) 0%,
+    transparent var(--sheen-len, 40%)
+  );
+  box-shadow:
+    inset calc(var(--lx) * -1px) calc(var(--ly) * -1px) 0 0 var(--o-edge-hi),
+    inset calc(var(--lx) * 2px) calc(var(--ly) * 2px) 3px -1px var(--o-edge-lo),
+    inset 0 0 var(--fresnel-r, 16px) 0 var(--o-fresnel);
+}
+/* Cast shadow with a caustic: the slab focuses a line of light just past its far edge. */
+.o-cast {
+  box-shadow:
+    0 0 0 0.5px var(--o-outline),
+    calc(var(--lx) * -2px) calc(var(--ly) * -3px) 6px -3px var(--o-caustic),
+    calc(var(--lx) * var(--z, 1) * -5px) calc(var(--ly) * var(--z, 1) * -7px)
+      calc(var(--z, 1) * 16px) calc(var(--z, 1) * -9px) var(--o-caustic),
+    calc(var(--lx) * var(--z, 1) * -6px) calc(var(--ly) * var(--z, 1) * -10px)
+      calc(var(--z, 1) * 26px) calc(var(--z, 1) * -8px) var(--o-shade-1),
+    0 1px 2px var(--o-shade-2);
+}
+/* lens: frosted glass for what floats over the page (search bars, the
+   selection bar, chart tips), the same glass as menus. Nothing refracts: one
+   tint and one blur from edge to edge, a 1px rim lit from the key light, a
+   faint Fresnel glow inside it and a crisp outline. Each element sets its
+   face, its height (--z) and its glow (--fresnel-r). */
+.o-lens {
+  position: relative;
+  isolation: isolate;
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    0 0 0 0.5px var(--o-frost-outline),
+    calc(var(--lx) * var(--z, 1) * -6px) calc(var(--ly) * var(--z, 1) * -10px)
+      calc(var(--z, 1) * 26px) calc(var(--z, 1) * -8px) var(--o-shade-1),
+    0 1px 2px var(--o-shade-2);
+}
+.o-lens::before,
+:root[data-finish="optic"]
+  :is(
+    [data-slot="dropdown-menu-content"],
+    [data-slot="select-content"]
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    calc(var(--la) + 180deg),
+    var(--o-sheen) 0%,
+    transparent 35%
+  );
+  box-shadow:
+    inset 0 0 0 1px var(--o-frost-rim),
+    inset calc(var(--lx) * -1.5px) calc(var(--ly) * -1.5px) 0 0 var(--o-edge-hi),
+    inset 0 0 var(--fresnel-r, 18px) 0 var(--o-fresnel);
+}
+
+/* ═══════════════ Controls ═══════════════ */
+.o-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--o-h-md);
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--o-r-ctl);
+  font: inherit;
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  background: none;
+  color: var(--o-ink);
+  text-decoration: none;
+  transition:
+    background-color 120ms,
+    color 120ms,
+    box-shadow 120ms,
+    transform 80ms,
+    filter 120ms;
+}
+.o-btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--o-ink-3);
+  stroke-width: 1.6;
+  transition: color 120ms;
+}
+.o-btn.o-sm {
+  height: var(--o-h-sm);
+  padding: 0 10px;
+  border-radius: var(--o-r-sm);
+  gap: 6px;
+}
+.o-btn.o-lg {
+  height: var(--o-h-lg);
+  padding: 0 20px;
+}
+.o-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.o-btn:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.o-btn:disabled,
+.o-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+/* Coated glass: a clean blue body and a hairline coating highlight. */
+.o-btn-primary {
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    var(--o-acc-hi),
+    var(--o-accent) 52%,
+    var(--o-acc-lo)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(0, 16, 60, 0.24),
+    0 0 0 0.5px var(--o-acc-edge),
+    calc(var(--lx) * -1px) calc(var(--ly) * -2px) 6px -2px var(--o-acc-shadow);
+  text-shadow: 0 1px 0 rgba(0, 20, 70, 0.18);
+}
+.o-btn-primary svg {
+  color: currentColor;
+}
+.o-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.07) saturate(1.05);
+}
+.o-btn-secondary {
+  background: var(--o-raised);
+  box-shadow:
+    inset 0 1px 0 var(--o-edge-hi),
+    inset 0 0 0 1px var(--o-ctl-edge),
+    0 1px 2px var(--o-shade-2);
+}
+.o-btn-secondary:hover:not(:disabled),
+.o-btn-secondary[data-popup-open] {
+  background: var(--o-raised-hover);
+}
+.o-btn-quiet {
+  color: var(--o-ink-2);
+}
+.o-btn-quiet:hover:not(:disabled),
+.o-btn-quiet[data-popup-open] {
+  background: var(--o-hover);
+  color: var(--o-ink);
+}
+.o-btn-quiet:hover:not(:disabled) svg,
+.o-btn-quiet[data-popup-open] svg {
+  color: var(--o-ink-2);
+}
+/* Opens a destructive confirmation: red text on its button's own face. */
+.o-btn-danger {
+  color: var(--o-bad);
+}
+.o-btn.o-btn-danger svg {
+  color: var(--o-bad);
+}
+/* Confirms it: red coated glass, the primary button's construction. */
+.o-btn.o-btn-destroy {
+  color: #fff;
+  background: linear-gradient(
+    180deg,
+    light-dark(#d9483d, #e05a4f),
+    light-dark(#c0362c, #c9443a) 52%,
+    light-dark(#a82c23, #b23930)
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(60, 0, 0, 0.24),
+    0 0 0 0.5px light-dark(rgba(110, 10, 6, 0.45), rgba(255, 170, 160, 0.3)),
+    calc(var(--lx) * -1px) calc(var(--ly) * -2px) 6px -2px
+      light-dark(rgba(192, 54, 44, 0.3), rgba(224, 70, 60, 0.38));
+  text-shadow: 0 1px 0 rgba(70, 0, 0, 0.2);
+}
+.o-btn.o-btn-destroy svg {
+  color: currentColor;
+}
+.o-btn.o-btn-destroy:hover:not(:disabled) {
+  filter: brightness(1.07);
+}
+.o-btn.o-btn-destroy .o-spin,
+.o-btn-primary .o-spin {
+  border-color: rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+}
+.o-icon-btn {
+  width: var(--o-h-md);
+  padding: 0;
+}
+.o-icon-btn.o-sm {
+  width: var(--o-h-sm);
+  padding: 0;
+}
+.o-spin {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  border: 2px solid var(--o-track);
+  border-top-color: var(--o-accent-line);
+  animation: o-spin 0.8s linear infinite;
+}
+.o-spin.o-xs {
+  width: 12px;
+  height: 12px;
+  border-width: 1.75px;
+}
+@keyframes o-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.o-ghost {
+  display: block;
+  max-width: 100%;
+  height: 8px;
+  border-radius: var(--o-r-xs);
+  background: var(--o-ghost);
+  animation: o-pulse 1.4s ease-in-out infinite;
+}
+@keyframes o-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Segmented control: a recessed well with a glass lozenge (32px, 3px inset, so 9 = 6 + 3) */
+.o-seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  height: var(--o-h-md);
+  padding: 3px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-well);
+  box-shadow:
+    inset calc(var(--lx) * -1px) calc(var(--ly) * -1.5px) 2px 0
+      var(--o-well-shade),
+    calc(var(--lx) * -1px) calc(var(--ly) * -1px) 0 0 var(--o-well-lip);
+}
+.o-seg.o-sm {
+  height: var(--o-h-sm);
+}
+.o-seg button {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  height: 100%;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--o-r-sm);
+  background: none;
+  color: var(--o-ink-2);
+  font: inherit;
+  font-size: var(--o-t-xs);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 140ms;
+}
+.o-seg button:hover,
+.o-seg button[aria-checked="true"] {
+  color: var(--o-ink);
+}
+.o-seg button:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+.o-seg button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.o-lz {
+  --fresnel-r: 8px;
+  --z: 0.5;
+  --sheen-len: 60%;
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  background: var(--o-lz-face);
+  transform-origin: 0 50%;
+}
+.o-seg .o-lz {
+  top: 3px;
+  height: calc(100% - 6px);
+  border-radius: var(--o-r-sm);
+}
+
+/* Section tabs that are routes: the segmented well, with links. */
+.o-ws-nav a {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 14px;
+  border-radius: var(--o-r-sm);
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 140ms;
+}
+.o-ws-nav a:hover,
+.o-ws-nav a[aria-current="page"] {
+  color: var(--o-ink);
+}
+.o-ws-nav a:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+}
+
+/* Switch: a recessed track with a small glass bead */
+.o-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--o-well);
+  /* In dark the well is as dark as the card, so the edge carries the shape;
+     without it an off switch reads as a loose dot. */
+  box-shadow:
+    inset 0 0 0 1px light-dark(var(--o-ctl-edge), rgba(255, 255, 255, 0.2)),
+    inset calc(var(--lx) * -1px) calc(var(--ly) * -1.5px) 2px 0
+      var(--o-well-shade);
+  cursor: pointer;
+  transition: background-color 160ms;
+}
+.o-switch[data-checked] {
+  background: var(--o-accent-line);
+  box-shadow: inset 0 1px 2px rgba(0, 20, 70, 0.35);
+}
+.o-switch:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.o-switch[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.o-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: light-dark(#fff, #e9edf1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 0 0 0.5px var(--o-outline),
+    0 1px 3px var(--o-shade-1);
+  transition: transform 180ms cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.o-switch[data-checked] .o-switch-thumb {
+  transform: translateX(14px);
+}
+
+/* ═══════════════ Sidebar (the shared app sidebar, refinished) ═══════════════ */
+:root[data-finish="optic"] [data-slot="sidebar-inner"],
+:root[data-finish="optic"] [data-slot="sidebar-container"] {
+  background: transparent;
+  border: 0;
+}
+:root[data-finish="optic"] [data-slot="sidebar-header"] > a {
+  font-size: var(--o-t-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"] {
+  height: var(--o-h-md);
+  border-radius: var(--o-r-ctl);
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"] svg {
+  color: var(--o-ink-3);
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"]:hover {
+  background: var(--o-hover);
+  color: var(--o-ink);
+}
+/* The current page: a flat fill and full ink, with the icon in the accent.
+   No outline or shadow, so it reads as a place, not a button. */
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"][data-active] {
+  color: var(--o-ink);
+  background: var(--o-nav-on);
+  font-weight: 600;
+}
+:root[data-finish="optic"] [data-slot="sidebar-menu-button"][data-active] svg {
+  color: var(--o-accent-text);
+}
+/* The shared sidebar's 3px marker for the current row. */
+:root[data-finish="optic"]
+  [data-slot="sidebar-menu-button"][data-active]::before {
+  content: none;
+}
+:root[data-finish="optic"] [data-slot="sidebar-footer"] {
+  border-top-color: var(--o-line);
+}
+:root[data-finish="optic"] [data-slot="sidebar"][data-mobile] {
+  background: var(--o-float-face);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
+/* ═══════════════ Shared popups, refinished as floating glass ═══════════════ */
+/* Frosted like every floating face (see .o-lens, which shares the rim): one
+   blur from edge to edge, so text under a menu blurs evenly to its edge. A
+   cool tint and a lifted shadow. */
+:root[data-finish="optic"]
+  :is([data-slot="dropdown-menu-content"], [data-slot="select-content"]) {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--o-r-panel);
+  background: var(--o-menu-face);
+  color: var(--o-ink);
+  font-family: var(--o-font);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    0 0 0 0.5px var(--o-frost-outline),
+    calc(var(--lx) * -8px) calc(var(--ly) * -22px) 44px -14px
+      var(--o-menu-shade),
+    0 4px 12px -4px var(--o-shade-1);
+}
+:root[data-finish="optic"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-radio-item"]
+  ) {
+  min-height: var(--o-h-md);
+  border-radius: var(--o-r-ctl);
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+}
+:root[data-finish="optic"]
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="select-item"],
+    [data-slot="dropdown-menu-radio-item"]
+  )[data-highlighted] {
+  background: var(--o-hover);
+  box-shadow: inset 0 0 0 1px var(--o-line);
+  color: var(--o-ink);
+}
+:root[data-finish="optic"]
+  :is([data-slot="dropdown-menu-item"], [data-slot="select-item"])
+  svg {
+  color: var(--o-ink-2);
+}
+:root[data-finish="optic"] :is([data-slot="dropdown-menu-separator"]) {
+  background: var(--o-line-2);
+}
+:root[data-finish="optic"] [data-slot="tooltip-content"] {
+  border-radius: var(--o-r-sm);
+  background: light-dark(#0e1318, #e9edf1);
+  color: light-dark(#fff, #0e1318);
+  font-family: var(--o-font);
+  font-size: var(--o-t-xs);
+}
+:root[data-finish="optic"] [data-slot="dialog-overlay"] {
+  background: var(--o-scrim);
+  backdrop-filter: blur(6px) saturate(1.2);
+}
+:root[data-finish="optic"] [data-slot="dialog-content"] {
+  --fresnel-r: 20px;
+  --z: 2;
+  --sheen-len: 30%;
+  isolation: isolate;
+  border-radius: 18px;
+  background: var(--o-float-face);
+  color: var(--o-ink);
+  font-family: var(--o-font);
+  backdrop-filter: blur(28px) saturate(1.5);
+  box-shadow:
+    0 0 0 0.5px var(--o-outline),
+    calc(var(--lx) * -2px) calc(var(--ly) * -3px) 6px -3px var(--o-caustic),
+    calc(var(--lx) * -12px) calc(var(--ly) * -20px) 50px -16px var(--o-shade-1),
+    0 2px 6px var(--o-shade-2);
+}
+:root[data-finish="optic"] [data-sonner-toast] {
+  border-radius: var(--o-r-panel) !important;
+  border: 0 !important;
+  background: var(--o-float-face) !important;
+  color: var(--o-ink) !important;
+  font-family: var(--o-font) !important;
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow:
+    0 0 0 0.5px var(--o-outline),
+    inset 0 1px 0 var(--o-edge-hi),
+    calc(var(--lx) * -6px) calc(var(--ly) * -10px) 26px -8px var(--o-shade-1) !important;
+}
+
+/* ═══════════════ Canvas ═══════════════ */
+/* On desktop the page is a rounded canvas inset from the ground, so the
+   sidebar's boundary is the canvas edge rather than a line. On a phone the
+   page fills the screen and the sidebar is a drawer. */
+:root[data-finish="optic"] [data-slot="sidebar-inset"].o-canvas {
+  background: var(--o-canvas);
+}
+@media (min-width: 768px) {
+  :root[data-finish="optic"] [data-slot="sidebar-inset"].o-canvas {
+    margin: 8px 8px 8px 0;
+    border-radius: var(--o-r-panel);
+    background: var(--o-canvas);
+    box-shadow: 0 0 0 1px var(--o-canvas-edge);
+  }
+}
+
+/* ═══════════════ Page frame ═══════════════ */
+/* The page owns its scroll, so the dock below never covers a row. */
+.o-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  font-family: var(--o-font);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+  color: var(--o-ink);
+}
+/* Zero specificity, so component margins (notices, hints) still apply. */
+:where(.o-page) :where(h1, h2, h3, p) {
+  margin: 0;
+}
+.o-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 0 var(--o-gutter) var(--o-gutter);
+  scrollbar-width: thin;
+  scrollbar-color: var(--o-line-2) transparent;
+}
+.o-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--o-gap);
+}
+
+/* Search band: the page's search or filter bar, above the content. */
+.o-band {
+  padding: 8px 0 16px;
+}
+
+/* The search bar: thick glass, the full width of the content, so its edges line
+   up with the panels. Query · market · options · Search, one group. */
+.o-search {
+  --z: 0.7;
+  --fresnel-r: 16px;
+  display: flex;
+  align-items: flex-start;
+  min-height: var(--o-bar-h);
+  padding: 5px 5px 5px 16px;
+  border-radius: var(--o-r-panel);
+  background: var(--o-bar-face);
+  transition: box-shadow 160ms;
+}
+.o-search:has(textarea:focus-visible) {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 2px;
+}
+.o-q {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: text;
+}
+.o-q > svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 12px;
+  flex: none;
+  color: var(--o-ink-2);
+  stroke-width: 1.7;
+}
+.o-q textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--o-h-lg);
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  color: var(--o-ink);
+  font: inherit;
+  font-size: var(--o-t-md);
+  font-weight: 500;
+  line-height: 20px;
+  field-sizing: content;
+}
+.o-q textarea::placeholder {
+  color: var(--o-ink-3);
+  font-weight: 400;
+}
+.o-search-tools {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  height: var(--o-h-lg);
+}
+.o-search-tools .o-btn-quiet {
+  height: var(--o-h-lg);
+  padding: 0 10px;
+  color: var(--o-ink);
+}
+.o-search-tools .o-btn-primary {
+  height: var(--o-h-lg);
+  margin-left: 8px;
+  padding: 0 20px;
+  border-radius: var(--o-r-ctl);
+}
+
+/* ═══════════════ Panels ═══════════════ */
+/* Flat: a face one step up from the canvas and a hairline drawn inside the
+   edge. In dark, a lit top edge and a soft shadow (both clear in light). The
+   glass sheen is for what floats (menus, dialogs, the selected lozenge), so
+   panels drop it and the cast shadow even with o-thick and o-cast. */
+.o-panel,
+.o-panel.o-cast {
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--o-r-panel);
+  background: var(--o-slab);
+  box-shadow:
+    inset 0 0 0 1px var(--o-slab-edge),
+    inset calc(var(--lx) * -1px) calc(var(--ly) * -1px) 0 0 var(--o-slab-lip),
+    calc(var(--lx) * -2px) calc(var(--ly) * -4px) 12px -4px var(--o-slab-shade);
+}
+.o-panel.o-thick::before {
+  content: none;
+}
+.o-panel-title {
+  font-size: var(--o-t-md);
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.o-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 8px 12px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-warn-tint);
+  color: var(--o-ink);
+  font-size: var(--o-t-sm);
+}
+.o-notice svg {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  flex: none;
+  color: var(--o-warn);
+}
+.o-notice.o-notice-info {
+  margin-top: 0;
+  background: var(--o-info-tint);
+}
+.o-notice-info svg {
+  color: var(--o-info);
+}
+
+/* Chart */
+.o-chart {
+  position: relative;
+  height: 184px;
+  margin-top: 12px;
+  outline: none;
+  border-radius: var(--o-r-xs);
+}
+.o-chart:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 4px;
+}
+.o-chart-empty {
+  display: grid;
+  place-items: center;
+  height: 184px;
+  margin-top: 12px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-fill);
+  color: var(--o-ink-2);
+}
+
+.o-pager {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.o-pager .o-pg {
+  min-width: 48px;
+  text-align: center;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Section messages: errors, empty and waiting states inside a panel */
+/* A message in a section's place: empty, error, waiting, out of credits.
+   Left-aligned where the content will appear, the icon on the title's line
+   and the action under the words. Not the centred icon-tile stack: that
+   reads as a placeholder, and it pulls the eye to the middle of an empty
+   panel instead of to the first thing to do. */
+.o-msg {
+  display: grid;
+  grid-template-columns: var(--o-lead-ic) minmax(0, 1fr);
+  column-gap: var(--o-lead-gap);
+  align-content: start;
+  padding: var(--o-pad);
+  text-align: left;
+}
+.o-msg > :not(.o-ic) {
+  grid-column: 2;
+}
+.o-msg:not(:has(> .o-ic)) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.o-msg:not(:has(> .o-ic)) > * {
+  grid-column: 1;
+}
+.o-msg .o-ic {
+  grid-row: 1 / span 3;
+  display: grid;
+  place-items: center;
+  width: var(--o-lead-ic);
+  height: 20px;
+  color: var(--o-ink-3);
+}
+.o-msg .o-ic.o-ok {
+  color: var(--o-good);
+}
+.o-msg .o-ic.o-warn {
+  color: var(--o-warn);
+}
+.o-msg .o-ic.o-bad {
+  color: var(--o-bad);
+}
+.o-msg .o-ic svg {
+  width: 18px;
+  height: 18px;
+}
+.o-msg h3 {
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.o-msg p {
+  max-width: 520px;
+  margin: 2px 0 0;
+  color: var(--o-ink-2);
+  text-wrap: pretty;
+}
+.o-msg .o-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+/* A quiet button that starts the row: its text, not its hover box, sits on
+   the message's text edge. */
+.o-msg .o-actions > .o-btn-quiet:first-child {
+  margin-left: -12px;
+}
+.o-msg .o-actions > .o-btn-quiet.o-sm:first-child {
+  margin-left: -10px;
+}
+/* A page's first-run message, the panel's main content: one step up in
+   title size, full-height actions. Every first-run page uses this shape. */
+.o-msg.o-msg-page {
+  padding: 24px var(--o-pad);
+}
+.o-msg.o-msg-page .o-ic {
+  height: 22px;
+}
+.o-msg.o-msg-page h3 {
+  font-size: var(--o-t-md);
+  line-height: 22px;
+}
+.o-msg.o-msg-page p {
+  margin-top: 4px;
+}
+.o-msg.o-msg-page p + p {
+  margin-top: 8px;
+}
+.o-msg p a:not(.o-btn) {
+  color: var(--o-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--o-line-2);
+  text-underline-offset: 3px;
+}
+.o-msg code,
+.oh-step-text code {
+  padding: 1px 5px;
+  border-radius: var(--o-r-xs);
+  background: var(--o-fill);
+  box-shadow: inset 0 0 0 1px var(--o-line);
+  font-family:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.o-msg.o-msg-page .o-actions {
+  align-items: center;
+  margin-top: 16px;
+}
+
+/* ═══════════════ Results ═══════════════ */
+.o-results {
+  container-type: inline-size;
+  scroll-margin-top: var(--o-gap);
+}
+.o-res-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px var(--o-pad);
+}
+.o-res-head .o-panel-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-right: 8px;
+}
+.o-res-head .o-count {
+  color: var(--o-ink-3);
+  font-size: var(--o-t-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.o-res-head .o-grow {
+  flex: 1;
+}
+.o-tbl {
+  /* The keyword column stops growing, so wide screens leave no gap before Volume. */
+  --cols: 36px minmax(200px, 560px) 96px 124px 84px 108px minmax(132px, 1fr)
+    80px;
+}
+/* The first cell's text starts at the panel's pad, whatever the pad. */
+.o-thead,
+.o-row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  align-items: center;
+  padding: 0 calc(var(--o-pad) - var(--o-cell));
+}
+.o-thead {
+  height: 36px;
+  box-shadow:
+    inset 0 1px 0 var(--o-line),
+    inset 0 -1px 0 var(--o-line);
+}
+.o-row {
+  position: relative;
+  height: var(--o-row);
+  outline: none;
+}
+.o-row + .o-row {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-row > .o-cell {
+  position: relative;
+  z-index: 1;
+}
+.o-cell {
+  min-width: 0;
+  padding: 0 var(--o-cell);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.o-cell.o-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.o-th {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--o-cell);
+  border: 0;
+  background: none;
+  color: var(--o-ink-3);
+  font: inherit;
+  font-size: var(--o-t-xs);
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 120ms;
+}
+.o-th.o-num {
+  justify-content: flex-end;
+}
+.o-th svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 1.9;
+  opacity: 0;
+  transition:
+    opacity 120ms,
+    transform 160ms;
+}
+.o-th:hover {
+  color: var(--o-ink);
+}
+.o-th:hover svg {
+  opacity: 0.5;
+}
+.o-th[aria-sort] {
+  color: var(--o-ink);
+}
+.o-th[aria-sort] svg {
+  opacity: 1;
+}
+.o-th[aria-sort="ascending"] svg {
+  transform: scaleY(-1);
+}
+.o-th:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: -2px;
+  border-radius: var(--o-r-sm);
+}
+.o-th.o-static {
+  cursor: default;
+}
+.o-th.o-static:hover {
+  color: var(--o-ink-3);
+}
+.o-tbody .o-row {
+  cursor: pointer;
+  transition: background-color 100ms;
+}
+.o-tbody .o-row:hover {
+  background: var(--o-hover);
+}
+.o-tbody .o-row:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--o-focus);
+  border-radius: var(--o-r-xs);
+}
+.o-res-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 0 var(--o-pad);
+  box-shadow: inset 0 1px 0 var(--o-line);
+  color: var(--o-ink-3);
+  font-size: var(--o-t-xs);
+}
+.o-res-foot .o-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.o-skeleton .o-row {
+  grid-template-columns: var(--cols, minmax(0, 1fr));
+  cursor: default;
+}
+.o-skeleton .o-row + .o-row {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+.o-error-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 var(--o-pad) 12px;
+  padding: 8px 8px 8px 12px;
+  border-radius: var(--o-r-ctl);
+  background: var(--o-bad-tint);
+  color: var(--o-ink);
+}
+.o-error-strip > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--o-bad);
+}
+.o-error-strip > span {
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .o-error-strip:has(> .o-btn + .o-btn) {
+    flex-wrap: wrap;
+  }
+  .o-error-strip:has(> .o-btn + .o-btn) > span {
+    flex-basis: calc(100% - 26px);
+  }
+}
+
+/* Column fit: the table drops its least important columns as the panel narrows. */
+@container (max-width: 940px) {
+  .o-tbl {
+    --cols: 36px minmax(180px, 1.7fr) 96px 124px 84px minmax(120px, 1fr) 80px;
+  }
+}
+@container (max-width: 760px) {
+  .o-tbl {
+    --cols: 36px minmax(160px, 1fr) 88px 112px 80px;
+  }
+}
+@container (max-width: 520px) {
+  .o-tbl {
+    --cols: 36px minmax(0, 1fr) 76px 76px;
+  }
+  .o-res-foot {
+    flex-wrap: wrap;
+    padding: 8px var(--o-pad);
+  }
+  .o-res-foot .o-right {
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 8px;
+  }
+}
+
+/* The glass dialog (GlassDialog, ConfirmAction): the frame over the finish
+   every dialog popup already gets. */
+.o-dialog {
+  --fresnel-r: 20px;
+  --z: 2;
+  --sheen-len: 30%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: calc(100% - 32px);
+  max-width: 460px;
+  padding: 24px;
+  font-family: var(--o-font);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+  color: var(--o-ink);
+}
+.o-dialog.o-dialog-lg {
+  max-width: 560px;
+}
+.o-dialog.o-confirm {
+  max-width: 448px;
+}
+.o-dialog-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.o-dialog .o-dialog-title {
+  font-size: var(--o-t-md);
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.o-dialog .o-dialog-desc {
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+}
+.o-dialog .o-dialog-desc p + p,
+.o-dialog .o-dialog-desc p + ul,
+.o-dialog .o-dialog-desc ul + p {
+  margin-top: 8px;
+}
+.o-dialog .o-dialog-desc ul {
+  padding-left: 18px;
+  list-style: disc;
+}
+.o-dialog .o-dialog-desc ul li + li {
+  margin-top: 4px;
+}
+.o-dialog .o-dialog-desc b {
+  color: var(--o-ink);
+  font-weight: 500;
+}
+.o-dialog code {
+  padding: 1px 5px;
+  border-radius: var(--o-r-xs);
+  background: var(--o-fill);
+  box-shadow: inset 0 0 0 1px var(--o-line);
+  font-family:
+    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+.o-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+/* An error between the text and the buttons keeps the dialog's own gaps. */
+.o-dialog > .o-error-strip {
+  margin: 0;
+}
+@media (max-width: 520px) {
+  .o-dialog {
+    padding: 20px;
+  }
+}
+
+/* Dialog content */
+.o-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.o-dialog .o-dialog-actions {
+  margin-top: 4px;
+}
+.o-confirm .o-dialog-actions {
+  margin-top: 0;
+}
+
+/* ═══════════════ Responsive ═══════════════ */
+@media (max-width: 860px) {
+  .o-search {
+    flex-wrap: wrap;
+    padding: 0 5px 5px 16px;
+  }
+  .o-q {
+    flex-basis: 100%;
+    margin-right: 4px;
+    box-shadow: inset 0 -1px 0 var(--o-line);
+  }
+  .o-q textarea {
+    min-height: 46px;
+    padding: 13px 0;
+  }
+  .o-q > svg {
+    margin-top: 15px;
+  }
+  .o-search-tools {
+    flex: 1;
+    margin-top: 5px;
+    margin-left: -10px;
+  }
+  .o-search-tools .o-btn-primary {
+    margin-left: auto;
+  }
+}
+/* Phones: the market pickers give way (the city label truncates) so the
+   Search button stays inside the bar instead of hanging off its edge. */
+@media (max-width: 520px) {
+  /* Its own full line under the query, so it can shrink without joining
+     the query's line. */
+  .o-search-tools {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .o-search-tools .o-btn-quiet {
+    padding: 0 8px;
+  }
+  .o-search-tools .o-btn-primary {
+    padding: 0 14px;
+  }
+}
+@media (max-width: 767px) {
+  :root[data-finish="optic"] {
+    --o-gutter: 16px;
+    --o-pad: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .o-page *,
+  .o-page *::before,
+  .o-page *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  /* A spinner is the only sign that something is loading, so it keeps
+     turning, slower. */
+  .o-page .o-spin {
+    animation: o-spin 1.6s linear infinite !important;
+  }
+  /* A skeleton's fade only changes opacity, so it keeps fading. */
+  .o-page .o-ghost {
+    animation: o-pulse 1.4s ease-in-out infinite !important;
+  }
+}
+
+/* ═══════════════ Small fixes ═══════════════ */
+:root[data-finish="optic"] [data-slot="dialog-content"] {
+  border: 0;
+}
+
+/* ═══════════════ Review fixes ═══════════════ */
+/* Inputs: the interface's 13px, not the app-wide 16px (kept on touch screens,
+   where smaller text makes Safari zoom). */
+.o-q textarea:not([data-slot]) {
+  font-size: var(--o-t-md);
+  line-height: 20px;
+}
+@media (pointer: coarse) {
+  .o-q textarea:not([data-slot]) {
+    font-size: 16px;
+  }
+  /* Touch tolerance: on touch screens every button's hit area reaches 44px
+     tall (and small ones 44px wide) without changing the layout. */
+  .o-btn::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 44px) / 2)) min(0px, calc((100% - 44px) / 2));
+    z-index: -1;
+  }
+  /* A row's last button sits 4px from the table edge; its hit area must not
+     push the page sideways. Clip only cuts the invisible part. */
+  .o-tbl {
+    overflow-x: clip;
+  }
+}
+:root[data-finish="optic"] [data-slot="sidebar-content"] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+}
+
+/* ═══════════════ Shared page pieces ═══════════════ */
+/* A page title without search tabs: title, a line of description, actions. */
+/* Every top-level page's title, research pages included: the same 40px above
+   it, so titles don't shift between pages. */
+/* Actions sit on the title's 32px line on every page, with or without a
+   description, so they don't move between pages. */
+/* Flush with the content below, so title, description and actions match the
+   panels' width. */
+.o-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 32px 0 20px;
+}
+.o-page-head h1 {
+  font-size: var(--o-t-xl);
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.o-page-head p {
+  max-width: 720px;
+  margin-top: 4px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-md);
+  line-height: 22px;
+}
+.o-page-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 32px;
+}
+.o-msg-divider {
+  box-shadow: inset 0 1px 0 var(--o-line);
+}
+/* Rows that don't open anything don't pretend to be clickable. */
+.o-tbody .o-row.o-row-static {
+  cursor: default;
+}
+.o-tbody .o-row.o-row-static:hover {
+  background: none;
+}
+@media (max-width: 767px) {
+  .o-page-head {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 20px 0 12px;
+  }
+  /* Wrapped under the title, a leading quiet button's text sits on the edge. */
+  .o-page-head-actions > .o-btn-quiet:first-child {
+    margin-left: -10px;
+  }
+  .o-page-head h1 {
+    font-size: var(--o-t-lg);
+    line-height: 28px;
+  }
+}
+
+/* ═══════════════ A page inside an area: the breadcrumb head ═══════════════ */
+.o-trail-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  min-height: 64px;
+  padding: 14px 0 12px;
+}
+.o-trail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* Links carry 6px of padding for their hover face and give it back in
+   margin, so every chevron sits 8px from the words on either side. */
+/* A long name in the trail (a project, a page URL) shortens with an ellipsis
+   rather than pushing the row past a phone's edge. The title keeps its width
+   (up to 70% of the row), the trail takes the rest, and only the trail's last
+   link (the named object) shortens. */
+.o-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.o-crumbs > .o-crumb-link:not(:last-of-type) {
+  flex: none;
+}
+.o-crumbs > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--o-ink-3);
+}
+.o-crumb-link {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 28px;
+  margin: 0 -6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--o-r-sm);
+  background: none;
+  color: var(--o-ink-2);
+  font: inherit;
+  font-size: var(--o-t-md);
+  font-weight: 500;
+  line-height: 28px;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    color 120ms;
+}
+.o-crumb-link:hover {
+  background: var(--o-hover);
+  color: var(--o-ink);
+}
+.o-crumb-link:focus-visible {
+  outline: 2px solid var(--o-focus);
+  outline-offset: 0;
+}
+.o-trail-head h1 {
+  display: -webkit-box;
+  flex: none;
+  max-width: 70%;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--o-t-md);
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.o-trail-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-row: 1;
+  grid-column: 2;
+}
+.o-trail-desc {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  color: var(--o-ink-2);
+  font-size: var(--o-t-sm);
+  line-height: 20px;
+}
+@media (max-width: 767px) {
+  /* On a phone the title gets the row; actions follow on their own. */
+  .o-trail-head {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 52px;
+    padding: 8px 0 12px;
+  }
+  .o-trail-actions {
+    order: 1;
+    grid-row: auto;
+    grid-column: 1;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .o-trail-head h1 {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* ═══════════════ Form fields (shadcn) ═══════════════ */
+/* Every shared input, textarea, select and input group, finished as an Optic
+   well: 32px, 13px text, a recessed face, an accent ring on focus, red when
+   invalid, and a field's hint 10px under it. These rules live in their own
+   cascade layer, declared after Tailwind's: they beat the components' utility
+   classes but lose to every ordinary rule, so any page's own styling wins. */
+@layer optic-fields {
+  /* Every shared input, textarea, select and input group, finished as an Optic
+   well: 32px, 13px text, a recessed face, an accent ring on focus, red when
+   invalid. The rules have zero specificity (:where), so they are only the
+   default: any page's own class wins. They sit outside Tailwind's layers, so
+   they still beat the components' utility classes. */
+  :root[data-finish="optic"]
+    :is([data-slot="input"], [data-slot="select-trigger"]) {
+    height: var(--o-h-md);
+    min-height: var(--o-h-md);
+    border: 0;
+    border-radius: var(--o-r-ctl);
+    background: var(--o-field);
+    color: var(--o-ink);
+    font-family: var(--o-font);
+    font-size: var(--o-t-sm);
+    line-height: 20px;
+    box-shadow:
+      inset 0 0 0 1px var(--o-ctl-edge),
+      inset calc(var(--lx) * -1px) calc(var(--ly) * -1px) 2px
+        var(--o-well-shade);
+    transition: box-shadow 120ms;
+  }
+  :root[data-finish="optic"] :is([data-slot="input"]) {
+    width: 100%;
+    min-width: 0;
+    padding: 0 10px;
+    outline: 0;
+  }
+  :root[data-finish="optic"] [data-slot="select-trigger"] {
+    padding: 0 8px 0 10px;
+  }
+  :root[data-finish="optic"] [data-slot="select-trigger"] > svg {
+    width: 14px;
+    height: 14px;
+    color: var(--o-ink-3);
+  }
+  :root[data-finish="optic"]
+    :is([data-slot="input"], [data-slot="select-trigger"])::placeholder,
+  :root[data-finish="optic"] input::placeholder,
+  :root[data-finish="optic"] textarea::placeholder {
+    color: var(--o-ink-3);
+  }
+  :root[data-finish="optic"]
+    :is([data-slot="input"], [data-slot="select-trigger"]):focus-visible {
+    box-shadow:
+      inset 0 0 0 1px var(--o-focus),
+      0 0 0 3px var(--o-accent-tint);
+  }
+  :root[data-finish="optic"]
+    :is(
+      [data-slot="input"],
+      [data-slot="select-trigger"]
+    )[aria-invalid="true"] {
+    box-shadow:
+      inset 0 0 0 1px var(--o-bad),
+      0 0 0 3px var(--o-bad-tint);
+  }
+  :root[data-finish="optic"]
+    :is([data-slot="input"], [data-slot="select-trigger"]):disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  :root[data-finish="optic"] input[readonly][data-slot="input"] {
+    color: var(--o-ink-2);
+  }
+  @media (pointer: coarse) {
+    :root[data-finish="optic"] :is([data-slot="input"]) {
+      font-size: 16px;
+    }
+  }
+
+  /* Stacked fields (in dialogs): label, field, then the hint 10px below. */
+  :root[data-finish="optic"] [data-slot="field"] {
+    gap: 0;
+  }
+  :root[data-finish="optic"] [data-slot="field-label"] {
+    margin-bottom: 6px;
+    color: var(--o-ink);
+    font-family: var(--o-font);
+    font-size: var(--o-t-sm);
+    font-weight: 500;
+    line-height: 20px;
+  }
+  :root[data-finish="optic"] [data-slot="field-error"] {
+    color: var(--o-bad);
+    margin: 10px 0 0;
+    padding: 0 10px;
+    font-family: var(--o-font);
+    font-size: var(--o-t-xs);
+    line-height: 16px;
+  }
+}

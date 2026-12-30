@@ -1,0 +1,11 @@
+node_modules
+.DS_Store
+.alchemy
+.cloudflare/
+.wrangler/
+.everyapp/
+.dev.vars*
+.env*
+everyapp-release.tar.gz
+test-results/
+playwright-report/

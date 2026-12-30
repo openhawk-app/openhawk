@@ -1,0 +1,407 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "options": {
+    "typeAware": true,
+    "denyWarnings": true
+  },
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "node",
+    "import",
+    "react"
+  ],
+  "jsPlugins": ["@tanstack/eslint-plugin-router"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": [
+    "node_modules",
+    ".cloudflare",
+    ".wrangler",
+    ".everyapp",
+    "src/routeTree.gen.ts",
+    "src/server/ai/enrichment.bundle.js"
+  ],
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "react/incompatible-library": "off",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "@tanstack/router/create-route-property-order": "error",
+    "@tanstack/router/route-param-names": "error",
+    "@tanstack/router/no-unselected-router-state": "error",
+    "eslint/array-callback-return": "error",
+    "eslint/arrow-body-style": "error",
+    "eslint/class-methods-use-this": [
+      "error",
+      {
+        "ignoreOverrideMethods": true
+      }
+    ],
+    "eslint/complexity": [
+      "error",
+      {
+        "max": 40
+      }
+    ],
+    "eslint/curly": ["error", "all"],
+    "eslint/eqeqeq": "error",
+    "eslint/func-style": "error",
+    "eslint/id-length": [
+      "error",
+      {
+        "exceptions": ["x", "y", "w", "h", "q"]
+      }
+    ],
+    "eslint/max-depth": ["error", 4],
+    "eslint/max-lines": [
+      "error",
+      {
+        "max": 400,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "eslint/max-lines-per-function": [
+      "error",
+      {
+        "max": 320,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "eslint/max-params": ["error", 5],
+    "eslint/no-console": "error",
+    "eslint/no-constant-binary-expression": "error",
+    "eslint/no-duplicate-imports": [
+      "error",
+      {
+        "allowSeparateTypeImports": true
+      }
+    ],
+    "eslint/no-else-return": "error",
+    "eslint/no-empty": "error",
+    "eslint/no-empty-function": [
+      "error",
+      {
+        "allow": ["privateConstructors"]
+      }
+    ],
+    "eslint/no-implicit-coercion": "error",
+    "eslint/no-lone-blocks": "error",
+    "eslint/no-lonely-if": "error",
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-param-reassign": "error",
+    "eslint/no-regex-spaces": "error",
+    "eslint/no-self-assign": "error",
+    "eslint/no-shadow": "error",
+    "eslint/no-template-curly-in-string": "error",
+    "eslint/no-unneeded-ternary": "error",
+    "eslint/no-unreachable-loop": "error",
+    "eslint/no-unsafe-optional-chaining": "error",
+    "eslint/no-unused-private-class-members": "error",
+    "eslint/no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true
+      }
+    ],
+    "eslint/no-use-before-define": "error",
+    "eslint/no-useless-computed-key": "error",
+    "eslint/no-useless-concat": "error",
+    "eslint/no-useless-constructor": "error",
+    "eslint/no-useless-return": "error",
+    "eslint/no-var": "error",
+    "eslint/no-void": [
+      "error",
+      {
+        "allowAsStatement": true
+      }
+    ],
+    "eslint/object-shorthand": "error",
+    "eslint/prefer-const": "error",
+    "eslint/prefer-named-capture-group": "error",
+    "eslint/prefer-object-spread": "error",
+    "eslint/prefer-regex-literals": "error",
+    "eslint/prefer-template": "error",
+    "eslint/require-unicode-regexp": "error",
+    "typescript/array-type": "error",
+    "typescript/consistent-indexed-object-style": ["error", "record"],
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "assertionStyle": "never"
+      }
+    ],
+    "typescript/consistent-type-imports": "error",
+    "typescript/dot-notation": "error",
+    "typescript/explicit-member-accessibility": "error",
+    "typescript/no-confusing-void-expression": "error",
+    "typescript/no-deprecated": "error",
+    "typescript/no-dynamic-delete": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-extraneous-class": "error",
+    "typescript/no-import-type-side-effects": "error",
+    "typescript/no-inferrable-types": "error",
+    "typescript/no-misused-promises": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-require-imports": "error",
+    "typescript/no-unnecessary-boolean-literal-compare": "error",
+    "typescript/no-unnecessary-condition": "error",
+    "typescript/no-unnecessary-template-expression": "error",
+    "typescript/no-unnecessary-type-arguments": "error",
+    "typescript/no-unnecessary-type-assertion": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/no-unnecessary-type-conversion": "error",
+    "typescript/no-unnecessary-type-parameters": "error",
+    "typescript/no-unsafe-argument": "error",
+    "typescript/no-unsafe-assignment": "error",
+    "typescript/no-unsafe-call": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/no-unsafe-member-access": "error",
+    "typescript/no-unsafe-return": "error",
+    "typescript/no-unsafe-type-assertion": "error",
+    "typescript/only-throw-error": "error",
+    "typescript/parameter-properties": "error",
+    "typescript/prefer-find": "error",
+    "typescript/prefer-for-of": "error",
+    "typescript/prefer-includes": "error",
+    "typescript/prefer-nullish-coalescing": "error",
+    "typescript/prefer-optional-chain": "error",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/prefer-regexp-exec": "error",
+    "typescript/prefer-string-starts-ends-with": "error",
+    "typescript/strict-boolean-expressions": "error",
+    "typescript/strict-void-return": "error",
+    "typescript/switch-exhaustiveness-check": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
+    "unicorn/catch-error-name": "error",
+    "unicorn/consistent-existence-index-check": "error",
+    "unicorn/consistent-function-scoping": "error",
+    "unicorn/escape-case": "error",
+    "unicorn/explicit-length-check": "error",
+    "unicorn/filename-case": "error",
+    "unicorn/new-for-builtins": "error",
+    "unicorn/no-array-callback-reference": "error",
+    "unicorn/no-array-for-each": "error",
+    "unicorn/no-array-reduce": "error",
+    "unicorn/no-array-sort": "error",
+    "unicorn/no-hex-escape": "error",
+    "unicorn/no-immediate-mutation": "error",
+    "unicorn/no-instanceof-builtins": "error",
+    "unicorn/no-negated-condition": "error",
+    "unicorn/no-static-only-class": "error",
+    "unicorn/no-typeof-undefined": "error",
+    "unicorn/no-useless-undefined": "error",
+    "unicorn/numeric-separators-style": "error",
+    "unicorn/prefer-add-event-listener": "error",
+    "unicorn/prefer-array-index-of": "error",
+    "unicorn/prefer-array-some": "error",
+    "unicorn/prefer-at": "error",
+    "unicorn/prefer-code-point": "error",
+    "unicorn/prefer-logical-operator-over-ternary": "error",
+    "unicorn/prefer-negative-index": "error",
+    "unicorn/prefer-node-protocol": "error",
+    "unicorn/prefer-number-properties": "error",
+    "unicorn/prefer-single-call": "error",
+    "unicorn/prefer-spread": "error",
+    "unicorn/prefer-string-raw": "error",
+    "unicorn/prefer-string-replace-all": "error",
+    "unicorn/prefer-structured-clone": "error",
+    "unicorn/prefer-ternary": "error",
+    "unicorn/relative-url-style": "error",
+    "unicorn/switch-case-braces": "error",
+    "oxc/branches-sharing-code": "error",
+    "oxc/no-const-enum": "error",
+    "import/consistent-type-specifier-style": ["error", "prefer-top-level"],
+    "import/first": "error",
+    "import/newline-after-import": "error",
+    "import/no-anonymous-default-export": "error",
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-mutable-exports": "error",
+    "import/no-self-import": "error",
+    "import/no-unassigned-import": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/client/**",
+        "src/routes/**",
+        "src/router.tsx",
+        "src/serverFunctions/**"
+      ],
+      "rules": {
+        "unicorn/filename-case": "off"
+      }
+    },
+    {
+      "files": ["src/routes/**"],
+      "rules": {
+        "eslint/no-use-before-define": "off",
+        "typescript/only-throw-error": "off"
+      }
+    },
+    {
+      "files": [
+        "src/client/components/ui/**",
+        "src/client/components/optic/**",
+        "src/client/hooks/**",
+        "src/client/lib/theme.ts",
+        "src/client/lib/themeCookie.ts",
+        "src/client/lib/themeCookie.test.ts",
+        "src/client/lib/relative-time.ts",
+        "src/serverFunctions/gateway.ts"
+      ],
+      "rules": {
+        "eslint/func-style": "off",
+        "eslint/id-length": "off",
+        "eslint/no-use-before-define": "off",
+        "typescript/strict-boolean-expressions": "off",
+        "eslint/curly": "off",
+        "import/consistent-type-specifier-style": "off",
+        "typescript/consistent-type-assertions": "off",
+        "typescript/prefer-nullish-coalescing": "off",
+        "typescript/no-confusing-void-expression": "off",
+        "eslint/require-unicode-regexp": "off",
+        "eslint/max-lines": "off",
+        "unicorn/explicit-length-check": "off",
+        "unicorn/no-negated-condition": "off",
+        "typescript/no-unsafe-type-assertion": "off",
+        "typescript/consistent-return": "off",
+        "eslint/no-shadow": "off",
+        "eslint/no-nested-ternary": "off",
+        "eslint/arrow-body-style": "off",
+        "unicorn/prefer-string-replace-all": "off",
+        "unicorn/no-useless-undefined": "off",
+        "unicorn/no-array-callback-reference": "off",
+        "unicorn/consistent-function-scoping": "off",
+        "typescript/prefer-optional-chain": "off",
+        "typescript/only-throw-error": "off",
+        "typescript/no-unsafe-enum-assignment": "off",
+        "typescript/no-import-type-side-effects": "off",
+        "typescript/no-deprecated": "off",
+        "eslint/no-void": "off",
+        "eslint/no-useless-return": "off",
+        "eslint/no-param-reassign": "off",
+        "eslint/no-implicit-coercion": "off",
+        "eslint/no-empty-function": "off",
+        "eslint/eqeqeq": "off",
+        "typescript/no-unnecessary-condition": "off",
+        "eslint/prefer-regex-literals": "off",
+        "eslint/prefer-named-capture-group": "off"
+      }
+    },
+    {
+      "files": ["src/server/testing/**", "tests/openhawk.ts"],
+      "rules": {
+        "typescript/no-unsafe-class-instance-assignment": "off"
+      }
+    },
+    {
+      "files": ["src/**"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@effect/sql-pg",
+                "message": "Take the database from src/db."
+              },
+              {
+                "name": "@effect/sql-d1",
+                "message": "Take the database from src/db."
+              },
+              {
+                "name": "drizzle-orm",
+                "message": "Query a module, or write the query in its layer."
+              },
+              {
+                "name": "@duckdb/node-api",
+                "message": "Read events through EventQuery."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "@effect/sql-pg/*",
+                  "@effect/sql-d1/*",
+                  "drizzle-orm/*"
+                ],
+                "message": "Take the database from src/db."
+              },
+              {
+                "group": ["**/testing/**"],
+                "message": "Only tests import test helpers."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/server/**",
+        "src/cloud/**",
+        "src/shared/**",
+        "src/jobs.ts"
+      ],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "@effect/sql-pg",
+                "message": "Take the database from src/db."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["@effect/sql-pg/*"],
+                "message": "Take the database from src/db."
+              },
+              {
+                "group": ["**/testing/**"],
+                "message": "Only tests import test helpers."
+              },
+              {
+                "group": [
+                  "**/stacks/**",
+                  "cloudflare:*",
+                  "@effect/platform-cloudflare",
+                  "@effect/platform-cloudflare/*",
+                  "@effect/platform-node",
+                  "@effect/platform-node/*",
+                  "@duckdb/*"
+                ],
+                "message": "Only src/stacks reads the platform. Take the service it provides."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/db/**",
+        "src/**/layer*.ts",
+        "src/**/*.test.ts",
+        "src/**/*.test-support.ts",
+        "src/**/*.contract.ts",
+        "src/**/*{-fixture,-fixtures,.fixtures}.ts",
+        "src/server/testing/**"
+      ],
+      "rules": {
+        "eslint/no-restricted-imports": "off"
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "include": ["**/*.ts", "**/*.tsx", ".cloudflare/types/index.d.ts"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "strict": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@tanstack/react-start": ["./node_modules/@tanstack/react-start"]
+    },
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "overrides": [
+          {
+            "include": ["src/**/*.ts"],
+            "options": {
+              "diagnosticSeverity": {
+                "floatingEffect": "error"
+              }
+            }
+          },
+          {
+            "include": ["src/**/*.ts"],
+            "exclude": [
+              "src/client/**",
+              "src/**/*.test.ts",
+              "src/**/*.test-support.ts",
+              "src/server/testing/**"
+            ],
+            "options": {
+              "diagnosticSeverity": {
+                "nodeBuiltinImport": "error",
+                "effectFnOpportunity": "error",
+                "tryCatchInEffectGen": "error",
+                "schemaSyncInEffect": "error",
+                "globalFetch": "error",
+                "globalFetchInEffect": "error",
+                "asyncFunction": "error",
+                "strictEffectProvide": "error"
+              }
+            }
+          },
+          {
+            "include": [
+              "src/server/ingest/envelope.ts",
+              "src/server/api/sql.ts"
+            ],
+            "options": {
+              "diagnosticSeverity": {
+                "schemaNumber": "off"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

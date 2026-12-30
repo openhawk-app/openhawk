@@ -1,0 +1,26 @@
+{
+  "entry": [
+    "everyapp.config.ts!",
+    "cloudflare.config.ts!",
+    "deploy/alchemy/{alchemy.run,cli,unlock}.ts!",
+    "dev/serve.ts",
+    "dev/worker.ts",
+    "dev/worker-d1.ts",
+    "src/routes/**/*.{ts,tsx}!",
+    "src/standalone.ts!",
+    "tests/*.spec.ts",
+    "tests/forward/*.spec.ts",
+    "tests/standalone/*.spec.ts",
+    "tests/standalone/vite.ts",
+    "tests/standalone/worker.ts",
+  ],
+  "project": [
+    "**/*.{ts,tsx,css,mjs}!",
+    "!src/routeTree.gen.ts",
+    "!{dev,scripts,tests}/**!",
+    "!src/**/testing/**!",
+    "!src/**/testing.ts!",
+    "!src/**/*{.contract,.test-support,.fixtures}.ts!",
+    "!src/**/*-fixture{,s}.ts!",
+  ],
+}

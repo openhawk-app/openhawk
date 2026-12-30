@@ -1,0 +1,1 @@
+Install openhawk - The PostHog alternative that's 10x cheaper, 10x easier to self-host, and 100% open source.

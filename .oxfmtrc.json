@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 80,
+  "sortImports": true,
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "src/routeTree.gen.ts",
+    "src/server/ai/enrichment.bundle.js",
+    "src/server/ai/llm-costs.gen.json",
+    "drizzle/**/snapshot.json"
+  ]
+}
